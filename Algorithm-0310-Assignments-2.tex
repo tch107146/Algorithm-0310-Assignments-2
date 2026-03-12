@@ -1,0 +1,94 @@
+\documentclass[conference, a4paper]{IEEEtran}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xeCJK}
+
+% --- 字型設定 ---
+\setCJKmainfont{標楷體} % 中文設定為標楷體
+\setmainfont{Times New Roman} % 英文設定為 Times New Roman
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+
+\title{Empirical Observation of Huffman Coding in Java}
+
+\author{\IEEEauthorblockN{蔡晟旭 (Student ID: 1113405013)}
+\IEEEauthorblockA{國立澎湖科技大學 資訊工程學系 \\
+National Penghu University of Science and Technology}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本報告旨在探討與實作霍夫曼編碼（Huffman Coding）演算法 [cite: 189]。此演算法為貪婪演算法（Greedy Algorithm）的經典延伸應用，核心目標為資料壓縮與降低整體儲存空間需求 [cite: 191]。透過賦予高頻字元較短的編碼、低頻字元較長的編碼，能有效最佳化整體資料長度 [cite: 190, 202, 203]。本實驗透過 Java 實作其二元樹建構過程，並實證其時間複雜度為 $O(n \log n)$ [cite: 274]。
+
+\vspace{0.2cm}
+\textbf{GitHub Repository:} https://github.com/tch107146/Algorithm-0310-Assignments-2
+\end{abstract}
+
+\begin{IEEEkeywords}
+Algorithms, Huffman Coding, Greedy Algorithm, Data Compression, Time Complexity, Java.
+\end{IEEEkeywords}
+
+\section{Introduction}
+在傳統的固定長度編碼（Fixed-length coding）中，每個字元佔用相同的位元數 [cite: 198]。然而，當字元出現頻率差異極大時，這種編碼方式並不符合儲存效益 [cite: 199, 200]。Huffman Coding 提出了一種基於貪婪核心（Greedy core）的改良方案：每次挑選頻率最低的兩個節點合併成一個新節點，重複此步驟直到建構出一棵完整的二元樹 [cite: 208, 209]。如此一來，頻率高的字母自然會靠近根節點，獲得最短的編碼路徑 [cite: 237, 238]。
+
+\section{Methodology}
+演算法的建構步驟與時間複雜度分析如下：
+\begin{itemize}
+    \item \textbf{Min-Heap Initialization}：將所有獨立字元及其頻率建立為節點，並放入優先權佇列（Priority Queue）中。
+    \item \textbf{Greedy Merging}：每次自佇列取出兩個頻率最小的節點（時間複雜度 $O(\log n)$），將其頻率相加合併後，再放回佇列中（時間複雜度 $O(\log n)$） [cite: 275, 276, 277, 278, 273]。
+    \item \textbf{Time Complexity}：節點數會由 $n$ 逐步遞減至 1 [cite: 279]，總共需執行 $n-1$ 次合併操作，因此整體時間複雜度為 $O(n \log n)$ [cite: 274]。
+\end{itemize}
+
+\section{Implementation Details}
+本程式採用 Java 進行開發，實作細節如下：
+\begin{itemize}
+    \item \textbf{Data Input}: 使用教材中提供的 6 個字元（A 至 F）及其對應頻率作為輸入資料 [cite: 213]。
+    \item \textbf{Priority Queue}: 使用 Java 內建的 \texttt{PriorityQueue} 搭配自定義的 \texttt{Comparator}，確保每次都能精準取出頻率最低的兩個節點進行合併。
+    \item \textbf{Tree Traversal}: 透過遞迴走訪建構完成的二元樹，向左走為 0，向右走為 1，以此印出每個字元的最終編碼 [cite: 245, 248, 253]。
+\end{itemize}
+
+\section{Experimental Results}
+依據輸入的字元頻率，Java 程式計算出的 Huffman 編碼結果如表 \ref{tab:results} 所示，與理論推導完全吻合。
+
+\begin{table}[H]
+    \centering
+    \caption{Huffman Coding Frequencies and Generated Codes}
+    \label{tab:results}
+    \begin{tabular}{@{}lcc@{}}
+        \toprule
+        \textbf{Character} & \textbf{Frequency} & \textbf{Huffman Code} \\ \midrule
+        F                  & 45                 & 0                     \\
+        C                  & 12                 & 100                   \\
+        D                  & 13                 & 101                   \\
+        A                  & 5                  & 1100                  \\
+        B                  & 9                  & 1101                  \\
+        E                  & 16                 & 111                   \\ \bottomrule
+    \end{tabular}
+\end{table}
+
+圖 \ref{fig:screenshot} 展示了終端機輸出的字元編碼列表，以及程式內部印出的複雜度文字說明。
+
+\begin{figure}[H] 
+  \centering
+  \IfFileExists{screenshot.png}{
+    \includegraphics[width=0.9\columnwidth]{screenshot.png}
+  }{
+    \framebox{\parbox{0.8\columnwidth}{\centering \vspace{1.5cm} [圖片檔案 screenshot.png 缺失] \\ 請將圖片放在本 .tex 檔所在目錄 \vspace{1.5cm}}}
+  }
+  \caption{Terminal output for Huffman Coding generation and complexity.}
+  \label{fig:screenshot}
+\end{figure}
+
+\section{Conclusion}
+本實驗成功實作了 Huffman Coding 的完整流程。從結果中可以觀察到，出現頻率高達 45 次的字元 F 僅需 1 bit 的編碼長度 ，而頻率僅 5 次的字元 A 則被分配了 4 bits [cite: 258, 259]。這充分實證了此演算法在資料壓縮上的優勢，以及其貪婪策略結合 Priority Queue 後所展現出的 $O(n \log n)$ 高效能 [cite: 274]。
+
+\section{References}
+\noindent [1] X.-R. Huang, \textit{Lecture 1: Greedy Algorithm}, National Penghu University of Science and Technology, 2026[cite: 6, 8, 10].
+
+\end{document}
